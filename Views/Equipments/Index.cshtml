@@ -1,0 +1,86 @@
+@model IEnumerable<InventoryMvcApp.Models.Equipment>
+@{ ViewData["Title"] = "Equipments"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Equipment Inventory</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Add Equipment</a>
+</div>
+
+<form asp-action="Index" method="get" class="card card-body shadow-sm mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label fw-semibold">Search Item Name or Asset Tag</label>
+            <input type="text" name="searchString" value="@ViewBag.CurrentSearch"
+                   class="form-control" placeholder="e.g., LAB-PC-001, DSLR..." />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label fw-semibold">Filter by Category</label>
+            <select name="categoryId" asp-items="ViewBag.Categories" class="form-select">
+                <option value="">-- All Categories --</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary w-100">Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No equipment records found.</div>
+}
+else
+{
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0 align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Asset Tag</th>
+                        <th>Item Name</th>
+                        <th>Brand</th>
+                        <th>Category</th>
+                        <th>Unit Cost</th>
+                        <th>Stock (Avail / Total)</th>
+                        <th>Date Acquired</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><code>@item.AssetTag</code></td>
+                            <td class="fw-semibold">@item.ItemName</td>
+                            <td>@item.Brand</td>
+                            <td><span class="badge bg-info text-dark">@item.Category?.Name</span></td>
+                            <td>₱@item.UnitCost.ToString("N2")</td>
+                            <td>
+                                <span class="badge @(item.AvailableStock > 0 ? "bg-primary" : "bg-warning text-dark")">
+                                    @item.AvailableStock / @item.TotalQuantity
+                                </span>
+                            </td>
+                            <td>@item.DateAcquired.ToString("yyyy-MM-dd")</td>
+                            <td>
+                                @if (item.IsOperational)
+                                {
+                                    <span class="badge bg-success">Operational</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Under Repair</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
